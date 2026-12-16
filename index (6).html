@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrownFall</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --muted: #8b9bb4;
+      --blue: #3b82f6;
+      --blue-dark: #1d4ed8;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --accent: #22d3ee;
+      --light-sq: #c7d2e0;
+      --dark-sq: #4a5d7a;
+      --highlight: rgba(34, 211, 238, 0.45);
+      --attack: rgba(239, 68, 68, 0.5);
+      --move: rgba(34, 197, 94, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0f172a, #1e293b);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--accent), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.55rem 1rem;
+      transition: transform 0.12s, opacity 0.12s, background 0.15s;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .btn-danger {
+      background: var(--red);
+      color: white;
+    }
+    .btn-danger:hover:not(:disabled) { background: var(--red-dark); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+    .btn-accent {
+      background: #0e7490;
+      color: white;
+    }
+    .btn-accent:hover:not(:disabled) { background: #0891b2; }
+
+    .bot-difficulty-control {
+      display: grid;
+      gap: 0.5rem;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.08), rgba(26, 35, 50, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .bot-difficulty-control label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .bot-difficulty-control select {
+      width: 100%;
+      appearance: none;
+      padding: 0.7rem 2.5rem 0.7rem 0.85rem;
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      background-color: #111827;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%238b9bb4' stroke-width='2'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .bot-difficulty-control select:hover,
+    .bot-difficulty-control select:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+    }
+
+    .bot-difficulty-control option { background: #111827; color: var(--text); }
+
+    .online-setup {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .online-setup label {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .online-setup input[type="password"] {
+      width: 100%;
+      padding: 0.65rem;
+      color: var(--text);
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .online-setup input[type="password"]:focus-visible {
+      border-color: var(--accent);
+      outline: 2px solid rgba(34, 211, 238, 0.25);
+    }
+
+    #online-status {
+      min-height: 1.4em;
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 1.25rem;
+      padding: 1.25rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .board-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .turn-banner {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .turn-banner .player-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .player-tag.blue { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    .player-tag.red  { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+    .board-wrap {
+      position: relative;
+      width: min(92vw, 560px);
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+      border: 2px solid var(--border);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s;
+    }
+
+    .square.light { background: var(--light-sq); }
+    .square.dark  { background: var(--dark-sq); }
+
+    .square.highlight-move { background: var(--move) !important; }
+    .square.highlight-attack { background: var(--attack) !important; }
+    .action-menu {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.25rem;
+      z-index: 10;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      margin-bottom: 6px;
+      max-width: 160px;
+    }
+    .action-menu button {
+      padding: 0.3rem 0.5rem;
+      font-size: 0.7rem;
+      border-radius: 6px;
+      flex: 1 1 auto;
+    }
+    .action-menu.below {
+      bottom: auto;
+      top: 100%;
+      margin-bottom: 0;
+      margin-top: 4px;
+    }
+    .action-menu.left-edge {
+      left: 0;
+      transform: none;
+    }
+    .action-menu.right-edge {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .piece {
+      width: 82%;
+      height: 82%;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+      position: relative;
+      transition: transform 0.15s;
+    }
+    .piece .hp-bar {
+      position: absolute;
+      bottom: 4px;
+      left: 12%;
+      right: 12%;
+      height: 3px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .barrier {
+      width: 70%;
+      height: 70%;
+      background: rgba(148, 163, 184, 0.35);
+      border: 2px dashed #94a3b8;
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .piece.blue { background: linear-gradient(145deg, #60a5fa, #2563eb); }
+    .piece.red  { background: linear-gradient(145deg, #f87171, #dc2626); }
+    .piece.acted { opacity: 0.55; filter: grayscale(0.3); }
+
+    .piece .hp-bar {
+      position: absolute;
+      bottom: 4px;
+      left: 12%;
+      right: 12%;
+      height: 10px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .piece .hp-number {
+      position: relative;
+      font-size: 0.55rem;
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.9);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .piece .hp-fill {
+      height: 100%;
+      background: #4ade80;
+      border-radius: 2px;
+      transition: width 0.25s;
+    }
+
+    .piece .hp-fill.low { background: #fbbf24; }
+    .piece .hp-fill.critical { background: #f87171; }
+
+    .piece .cd-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #0f172a;
+      color: var(--accent);
+      font-size: 0.65rem;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--accent);
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .piece-info {
+      min-height: 140px;
+    }
+
+    .piece-info .name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem 0.8rem;
+      font-size: 0.9rem;
+      margin: 0.6rem 0;
+    }
+
+    .stats-grid span { color: var(--muted); }
+    .stats-grid strong { color: var(--text); }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .log {
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .log-entry {
+      padding: 0.35rem 0.5rem;
+      background: rgba(0,0,0,0.2);
+      border-radius: 6px;
+      border-left: 3px solid var(--border);
+    }
+    .log-entry.blue { border-left-color: var(--blue); }
+    .log-entry.red  { border-left-color: var(--red); }
+    .log-entry.system { border-left-color: var(--accent); color: var(--muted); }
+
+    .roster {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .roster-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.2);
+      font-size: 0.88rem;
+    }
+
+    .roster-item .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .roster-item .dot.blue { background: var(--blue); }
+    .roster-item .dot.red  { background: var(--red); }
+    .roster-item.dead { opacity: 0.4; text-decoration: line-through; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .modal h2 {
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal p, .modal li {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal ul { padding-left: 1.2rem; margin-bottom: 1rem; }
+
+    .modal .close-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .winner-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15,20,25,0.85);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .winner-overlay.show { display: flex; }
+
+    .winner-overlay h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 560px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    .tutorial-progress {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.35rem;
+      margin: 0.8rem 0 1rem;
+    }
+
+    .tutorial-progress span {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+    }
+
+    .tutorial-progress span.active { background: var(--accent); }
+
+    .tutorial-demo {
+      min-height: 115px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(0,0,0,0.18);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .tutorial-demo strong { color: var(--accent); }
+
+    .tutorial-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-row label { color: var(--text); font-weight: 600; }
+
+    .settings-row input[type="range"] { width: 180px; accent-color: var(--accent); }
+
+    .settings-row select {
+      background: #111827;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+    }
+
+    .toggle-button {
+      min-width: 82px;
+      background: var(--border);
+      color: var(--text);
+    }
+    .toggle-button.on { background: #0e7490; }
+
+    .visual-effects-enabled .square.highlight-move,
+    .visual-effects-enabled .square.highlight-attack { animation: square-pulse 1s ease-in-out infinite alternate; }
+
+    .visual-effects-enabled .piece { animation: piece-enter 0.22s ease-out; }
+
+    .visual-effects-enabled .piece.damage-flash { animation: damage-flash 0.35s ease-out; }
+
+    .visual-effects-enabled .piece.move-flash { animation: move-flash 0.45s ease-out; }
+
+    .visual-effects-enabled .barrier { animation: barrier-glow 1.2s ease-in-out infinite alternate; }
+
+    .battle-flash {
+      position: absolute;
+      width: 48%;
+      height: 48%;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 15;
+      background: radial-gradient(circle, rgba(255,255,255,.85), rgba(34,211,238,.45) 45%, transparent 70%);
+      animation: effect-burst 0.42s ease-out forwards;
+    }
+
+    .battle-flash.attack { background: radial-gradient(circle, rgba(255,255,255,.9), rgba(239,68,68,.75) 45%, transparent 72%); }
+    .battle-flash.ability { background: radial-gradient(circle, rgba(255,255,255,.9), rgba(168,85,247,.7) 45%, transparent 72%); }
+
+    @keyframes square-pulse {
+      from { box-shadow: inset 0 0 0 0 rgba(255,255,255,.05); }
+      to { box-shadow: inset 0 0 16px 3px rgba(255,255,255,.28); }
+    }
+    @keyframes piece-enter { from { transform: scale(.82); } to { transform: scale(1); } }
+    @keyframes damage-flash {
+      0% { transform: scale(1); filter: brightness(1); }
+      35% { transform: scale(.82) rotate(-5deg); filter: brightness(2.2) saturate(1.6); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    @keyframes move-flash {
+      0% { transform: scale(.7); opacity: .35; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes barrier-glow {
+      from { box-shadow: 0 0 2px rgba(148,163,184,.25); }
+      to { box-shadow: 0 0 14px rgba(148,163,184,.85); }
+    }
+    @keyframes effect-burst {
+      from { transform: scale(.25); opacity: 1; }
+      to { transform: scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Menu -->
+  <div class="modal-overlay open" id="main-menu">
+    <div class="modal" style="text-align:center;">
+      <h2 style="font-size:2rem;margin-bottom:1.5rem;">CrownFall</h2>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <button class="btn-primary" id="btn-friend" style="font-size:1.1rem;padding:0.8rem;">Play with a Friend</button>
+        <button class="btn-ghost" id="btn-online" style="font-size:1.1rem;padding:0.8rem;">Online Multiplayer</button>
+        <div class="bot-difficulty-control">
+          <label for="bot-difficulty" id="bot-difficulty-label">Bot difficulty</label>
+          <select id="bot-difficulty" aria-label="Bot difficulty">
+            <option value="easy">Easy</option>
+            <option value="normal">Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <button class="btn-accent" id="btn-bot" style="font-size:1.1rem;padding:0.8rem;">Play against Bot</button>
+        <button class="btn-ghost" id="btn-tutorial" style="font-size:1.1rem;padding:0.8rem;">Tutorial</button>
+        <button class="btn-ghost" id="btn-settings" style="font-size:1.1rem;padding:0.8rem;" data-i18n="settings">Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="online-modal">
+    <div class="modal">
+      <h2 id="online-title">Online Multiplayer</h2>
+      <p id="online-instructions">Create a room with a password and share the password with your opponent. They enter it to join. Room connection is handled by the game server.</p>
+      <div class="online-setup">
+        <div>
+          <label for="host-password" id="host-password-label">Password for your room</label>
+          <input id="host-password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+        </div>
+        <button class="btn-primary" id="btn-create-room">Create Room (Play Blue)</button>
+        <hr style="border:0;border-top:1px solid var(--border);width:100%;margin:.25rem 0">
+        <div>
+          <label for="guest-password" id="guest-password-label">Room password</label>
+          <input id="guest-password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+        </div>
+        <button class="btn-accent" id="btn-join-room">Join Room (Play Red)</button>
+        <p id="online-status" role="status" aria-live="polite"></p>
+        <div class="close-row">
+          <button class="btn-ghost" id="btn-close-online">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <h1>CrownFall</h1>
+    <div class="header-controls">
+      <button class="btn-ghost" id="btn-restart">Main Menu</button>
+      <button class="btn-ghost" id="btn-sound" aria-label="Toggle sound">🔊 Sound</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="board-section">
+      <div class="turn-banner">
+        <div>
+          Turn: <span id="turn-number">1</span>
+        </div>
+        <div id="current-player" class="player-tag blue">Blue's Turn</div>
+        <button class="btn-accent" id="btn-end-turn">End Turn</button>
+      </div>
+
+      <div id="placement-menu" class="card" style="display:none;max-width:560px;width:100%;">
+        <h2>Choose a piece to place</h2>
+        <div id="placement-buttons" style="display:flex;flex-wrap:wrap;gap:0.5rem;"></div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+        <div class="winner-overlay" id="winner-overlay">
+          <h2 id="winner-text">Blue Wins!</h2>
+          <p id="winner-description" style="color:var(--muted);margin-bottom:1rem;">All enemy pieces have been eliminated.</p>
+          <button class="btn-primary" id="btn-play-again">Play Again</button>
+        </div>
+      </div>
+
+      <p class="hint" id="hint-text">Select one of your pieces, then choose a highlighted square to move or attack.</p>
+    </section>
+
+    <aside class="side-panel">
+      <div class="card piece-info" id="piece-panel">
+        <h2>Selected Piece</h2>
+        <div id="piece-details">
+          <p style="color:var(--muted)">Click a piece to see its stats and actions.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Blue Roster</h2>
+        <div class="roster" id="roster-blue"></div>
+      </div>
+
+      <div class="card">
+        <h2>Red Roster</h2>
+        <div class="roster" id="roster-red"></div>
+      </div>
+
+      <div class="card">
+        <h2>Battle Log</h2>
+        <div class="log" id="log"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    CrownFall · Local 2-player tactical game
+  </footer>
+
+  <!-- Tutorial Modal -->
+  <div class="modal-overlay" id="tutorial-modal">
+    <div class="modal">
+      <h2>Interactive Tutorial</h2>
+      <div class="tutorial-progress" id="tutorial-progress"></div>
+      <div class="tutorial-demo" id="tutorial-demo"></div>
+      <div class="tutorial-controls">
+        <button class="btn-ghost" id="tutorial-prev">Previous</button>
+        <button class="btn-primary" id="tutorial-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <h2 data-i18n="settings">Settings</h2>
+      <div class="settings-row">
+        <label data-i18n="sound">Sound</label>
+        <button class="toggle-button on" id="setting-sound-toggle">On</button>
+      </div>
+      <div class="settings-row">
+        <label for="setting-volume" data-i18n="volume">Volume</label>
+        <input type="range" id="setting-volume" min="0" max="100" value="50" />
+      </div>
+      <div class="settings-row">
+        <label data-i18n="visualEffects">Visual Effects</label>
+        <button class="toggle-button on" id="setting-effects-toggle">On</button>
+      </div>
+      <div class="settings-row">
+        <label for="setting-language" data-i18n="language">Language</label>
+        <select id="setting-language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="ru">Русский</option>
+        </select>
+      </div>
+      <div class="close-row">
+        <button class="btn-primary" id="btn-close-settings" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== PIECE DEFINITIONS ==========
+    const MAX_PIECES_PER_PLAYER = 5;
+
+    const PIECE_TYPES = {
+      warrior: {
+        name: "Warrior",
+        symbol: "⚔",
+        maxHp: 15,
+        moveRange: 2,
+        attackRange: 1,
+        attackDmg: 5,
+        abilityName: "Lifestrike",
+        abilityDesc: "Deal 5 damage to an adjacent enemy and heal 3 HP.",
+        abilityCd: 2,
+        ability: (piece, target, state) => {
+          if (target && target.owner !== piece.owner) {
+            piece.hp = Math.min(piece.maxHp, piece.hp + 3);
+            dealDamage(target, 5, state);
+            log(`${pieceName(piece)} uses Lifestrike on ${pieceName(target)} for 5 damage and heals 3 HP!`, piece.owner);
+            updatePieceVisual(piece);
+          }
+        }
+      },
+      archer: {
+        name: "Archer",
+        symbol: "🏹",
+        maxHp: 10,
+        moveRange: 2,
+        attackRange: 3,
+        attackDmg: 3,
+        abilityName: "Double Shot",
+        abilityDesc: "Fire twice at one target or split 2 damage between two targets.",
+        abilityCd: 2,
+        ability: (piece, target, state) => {
+          // Handled specially in the click logic for two selections
+        }
+      },
+      reaper: {
+        name: "Reaper",
+        symbol: "💀",
+        maxHp: 15,
+        moveRange: 1,
+        attackRange: 1,
+        attackDmg: 5,
+        abilityName: "Passive",
+        abilityDesc: "Acts again after capturing an enemy piece.",
+        abilityPassive: true,
+        abilityCd: 0,
+        ability: () => {}
+      },
+      bomberman: {
+        name: "Bomberman",
+        symbol: "💣",
+        maxHp: 12,
+        moveRange: 2,
+        attackRange: 2,
+        attackDmg: 2,
+        attackArea: "3×3 area",
+        abilityName: "Self Explode",
+        abilityDesc: "Deal 4 damage to enemy pieces and yourself in a 5×5 area centered on you. Cooldown: 3 turns.",
+        abilityDmg: 4,
+        abilityCd: 3,
+        ability: (piece) => {
+          const targets = applyBombermanBlast(piece, piece.r, piece.c, 2, PIECE_TYPES.bomberman.abilityDmg, true);
+          log(`${pieceName(piece)} uses Self Explode! ${targets.length} pieces take ${PIECE_TYPES.bomberman.abilityDmg} damage.`, piece.owner);
+        }
+      },
+      wizard: {
+        name: "Wizard",
+        symbol: "✦",
+        maxHp: 6,
+        moveRange: 1,
+        attackRange: 2,
+        attackDmg: 6,
+        abilityName: "Fireball",
+        abilityDesc: "Deal 6 damage in a 3×3 area (range 2).",
+        abilityCd: 3,
+        ability: (piece, target, state) => {
+          const centerR = target ? target.r : (state && state.r !== undefined ? state.r : piece.r);
+          const centerC = target ? target.c : (state && state.c !== undefined ? state.c : piece.c);
+          const enemies = pieces.filter(p =>
+            p.owner !== piece.owner && !p.isBarrier && p.hp > 0 &&
+            p.r >= 0 && p.r < 8 && p.c >= 0 && p.c < 8 &&
+            Math.abs(p.r - centerR) <= 1 && Math.abs(p.c - centerC) <= 1
+          );
+          enemies.forEach(p => dealDamage(p, 6, state, true));
+          renderBoard();
+          updateRosters();
+          checkWin();
+          log(`${pieceName(piece)} casts Fireball! ${enemies.length} enemies hit for 6 damage.`, piece.owner);
+        }
+      },
+      paladin: {
+        name: "Paladin",
+        symbol: "🛡",
+        maxHp: 18,
+        moveRange: 1,
+        attackRange: 1,
+        attackDmg: 3,
+        abilityName: "Shield",
+        abilityDesc: "Spawn a 3×1 barrier (range 2, 10 HP) that blocks movement and attacks.",
+        abilityCd: 3,
+        ability: (piece, target, state) => {
+          if (!target && !(state && state.r !== undefined)) return;
+          const tr = target ? target.r : state.r;
+          const tc = target ? target.c : state.c;
+          const positions = [];
+          for (let i = -1; i <= 1; i++) {
+            const r = tr;
+            const c = tc + i;
+            if (r >= 0 && r < 8 && c >= 0 && c < 8 && !getPieceAt(r, c) && !getBarrierAt(r, c)) {
+              positions.push({r, c});
+            }
+          }
+          positions.forEach(pos => {
+            pieces.push({
+              id: ++idCounter,
+              type: "barrier",
+              owner: piece.owner,
+              r: pos.r,
+              c: pos.c,
+              hp: 10,
+              maxHp: 10,
+              isBarrier: true,
+              cooldown: 0,
+              hasActed: true
+            });
+          });
+          log(`${pieceName(piece)} raises a Shield barrier!`, piece.owner);
+          renderBoard();
+        }
+      },
+      cleric: {
+        name: "Cleric",
+        symbol: "✚",
+        maxHp: 10,
+        moveRange: 2,
+        attackRange: 2,
+        attackDmg: 3,
+        abilityName: "Heal",
+        abilityDesc: "Heal an adjacent ally for 5 HP.",
+        abilityCd: 1,
+        ability: (piece, target, state) => {
+          if (target && target.owner === piece.owner && target.hp > 0) {
+            const heal = 5;
+            target.hp = Math.min(target.maxHp, target.hp + heal);
+            log(`${pieceName(piece)} heals ${pieceName(target)} for ${heal} HP.`, piece.owner);
+            updatePieceVisual(target);
+          }
+        }
+      }
+    };
+
+    // ========== STATE ==========
+    let pieces = [];
+    let currentPlayer = "blue";
+    let turn = 1;
+    let selectedId = null;
+    let mode = null; // "move" | "attack" | "ability" | null
+    let gameOver = false;
+    let idCounter = 0;
+
+    let soundVolume = 0.5;
+    let visualEffectsEnabled = true;
+    let currentLanguage = "en";
+
+    const translations = {
+      en: { settings: "Settings", sound: "Sound", volume: "Volume", visualEffects: "Visual Effects", language: "Language", close: "Close", friend: "Play with a Friend", online: "Online Multiplayer", onlineInstructions: "Create a room with a password and share the password with your opponent. They enter it to join. Room connection is handled by the game server.", hostRoom: "Create Room (Play Blue)", hostPassword: "Password for your room (8+ characters)", guestPassword: "Room password", joinRoom: "Join Room (Play Red)", bot: "Play against Bot", botDifficulty: "Bot difficulty", easy: "Easy", normal: "Normal", hard: "Hard", tutorial: "Tutorial", menu: "Main Menu", endTurn: "End Turn", move: "Move", attack: "Attack", skip: "Skip", on: "On", off: "Off" },
+      es: { settings: "Configuración", sound: "Sonido", volume: "Volumen", visualEffects: "Efectos visuales", language: "Idioma", close: "Cerrar", friend: "Jugar con un amigo", online: "Multijugador en línea", onlineInstructions: "Crea una sala con contraseña y compártela con tu oponente. Debe introducirla para unirse. El servidor del juego conecta la sala.", hostRoom: "Crear sala (jugar azul)", hostPassword: "Contraseña de la sala (8+ caracteres)", guestPassword: "Contraseña de la sala", joinRoom: "Unirse (jugar rojo)", bot: "Jugar contra el bot", botDifficulty: "Dificultad del bot", easy: "Fácil", normal: "Normal", hard: "Difícil", tutorial: "Tutorial", menu: "Menú principal", endTurn: "Terminar turno", move: "Mover", attack: "Atacar", skip: "Pasar", on: "Sí", off: "No" },
+      fr: { settings: "Paramètres", sound: "Son", volume: "Volume", visualEffects: "Effets visuels", language: "Langue", close: "Fermer", friend: "Jouer avec un ami", online: "Multijoueur en ligne", onlineInstructions: "Créez une salle avec un mot de passe et partagez-le avec votre adversaire. Il le saisit pour rejoindre la salle. Le serveur du jeu connecte la salle.", hostRoom: "Créer une salle (jouer bleu)", hostPassword: "Mot de passe de la salle (8+ caractères)", guestPassword: "Mot de passe de la salle", joinRoom: "Rejoindre (jouer rouge)", bot: "Jouer contre le bot", botDifficulty: "Difficulté du bot", easy: "Facile", normal: "Normal", hard: "Difficile", tutorial: "Tutoriel", menu: "Menu principal", endTurn: "Fin du tour", move: "Déplacer", attack: "Attaquer", skip: "Passer", on: "Oui", off: "Non" },
+      ru: { settings: "Настройки", sound: "Звук", volume: "Громкость", visualEffects: "Визуальные эффекты", language: "Язык", close: "Закрыть", friend: "Играть с другом", online: "Сетевая игра", onlineInstructions: "Создайте комнату с паролем и сообщите его сопернику. Чтобы подключиться, ему нужно ввести пароль. Сервер игры соединяет игроков.", hostRoom: "Создать комнату (играть за синих)", hostPassword: "Пароль комнаты (не менее 8 символов)", guestPassword: "Пароль комнаты", joinRoom: "Войти (играть за красных)", bot: "Играть против бота", botDifficulty: "Сложность бота", easy: "Лёгкая", normal: "Обычная", hard: "Сложная", tutorial: "Обучение", menu: "Главное меню", endTurn: "Завершить ход", move: "Движение", attack: "Атака", skip: "Пропустить", on: "Вкл.", off: "Выкл." }
+    };
+
+    const reaperUiTranslations = {
+      en: {
+        passiveLabel: "Passive",
+        passive: "Always active: acts again after capturing an enemy piece.",
+        capture: "Reaper captured an enemy and may act again."
+      },
+      es: {
+        passiveLabel: "Pasiva",
+        passive: "Siempre activa: vuelve a actuar tras capturar una pieza enemiga.",
+        capture: "El Segador capturó a un enemigo y puede volver a actuar."
+      },
+      fr: {
+        passiveLabel: "Passif",
+        passive: "Toujours actif : agit de nouveau après avoir capturé une pièce ennemie.",
+        capture: "Le Faucheur a capturé un ennemi et peut agir de nouveau."
+      },
+      ru: {
+        passiveLabel: "Пассивная способность",
+        passive: "Пассивная способность действует постоянно: Жнец снова ходит после захвата вражеской фигуры.",
+        capture: "Жнец захватил врага и может действовать снова."
+      }
+    };
+
+    const tutorialTranslations = {
+      en: {
+        title: "Interactive Tutorial", previous: "Previous", next: "Next", finish: "Finish",
+        steps: [
+          ["Set up your army", "Choose and place 5 of the available piece types on your first two rows.", "Choose a piece, then click a highlighted setup row."],
+          ["Move", "Select a piece and choose Move.", "Green squares show valid movement squares."],
+          ["Attack", "Select a piece and choose Attack.", "Red targets are valid enemies or barriers."],
+          ["Use abilities", "Choose a piece, then select its Ability.", "Ability cooldowns are shown on the piece."],
+          ["Win", "Eliminate every enemy piece.", "Click End Turn when your pieces have acted."]
+        ]
+      },
+      es: {
+        title: "Tutorial interactivo", previous: "Anterior", next: "Siguiente", finish: "Finalizar",
+        steps: [
+          ["Prepara tu ejército", "Elige y coloca 5 tipos de pieza disponibles en tus dos primeras filas.", "Elige una pieza y haz clic en una fila de preparación resaltada."],
+          ["Mover", "Selecciona una pieza y elige Mover.", "Las casillas verdes indican movimientos válidos."],
+          ["Atacar", "Selecciona una pieza y elige Atacar.", "Los objetivos rojos son enemigos o barreras válidos."],
+          ["Usar habilidades", "Elige una pieza y selecciona su habilidad.", "El tiempo de recarga aparece en la pieza."],
+          ["Ganar", "Elimina todas las piezas enemigas.", "Pulsa Terminar turno cuando tus piezas hayan actuado."]
+        ]
+      },
+      fr: {
+        title: "Tutoriel interactif", previous: "Précédent", next: "Suivant", finish: "Terminer",
+        steps: [
+          ["Préparez votre armée", "Choisissez et placez 5 types de pièces disponibles sur vos deux premières rangées.", "Choisissez une pièce, puis cliquez sur une rangée de placement en surbrillance."],
+          ["Déplacer", "Sélectionnez une pièce et choisissez Déplacer.", "Les cases vertes indiquent les déplacements possibles."],
+          ["Attaquer", "Sélectionnez une pièce et choisissez Attaquer.", "Les cibles rouges sont des ennemis ou des barrières valides."],
+          ["Utiliser les capacités", "Choisissez une pièce, puis sélectionnez sa capacité.", "Le délai de recharge est affiché sur la pièce."],
+          ["Gagner", "Éliminez toutes les pièces ennemies.", "Cliquez sur Fin du tour lorsque vos pièces ont agi."]
+        ]
+      },
+      ru: {
+        title: "Интерактивное обучение", previous: "Назад", next: "Далее", finish: "Завершить",
+        steps: [
+          ["Подготовьте армию", "Выберите и разместите 5 доступных типов фигур в первых двух рядах.", "Выберите фигуру, затем нажмите на подсвеченный ряд для расстановки."],
+          ["Движение", "Выберите фигуру и нажмите «Движение».", "Зелёные клетки показывают допустимые ходы."],
+          ["Атака", "Выберите фигуру и нажмите «Атака».", "Красные цели — доступные противники или барьеры."],
+          ["Использование способностей", "Выберите фигуру, затем её способность.", "Перезарядка способности отображается на фигуре."],
+          ["Победа", "Уничтожьте все фигуры противника.", "Нажмите «Завершить ход», когда все ваши фигуры сходили."]
+        ]
+      }
+    };
+
+    function applyLanguage(language) {
+      currentLanguage = language;
+      const text = translations[language] || translations.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (text[key]) el.textContent = text[key];
+      });
+      document.getElementById("btn-friend").textContent = text.friend;
+      document.getElementById("btn-online").textContent = text.online;
+      document.getElementById("online-title").textContent = text.online;
+      document.getElementById("online-instructions").textContent = text.onlineInstructions;
+      document.getElementById("btn-create-room").textContent = text.hostRoom;
+      document.getElementById("host-password-label").textContent = text.hostPassword;
+      document.getElementById("guest-password-label").textContent = text.guestPassword;
+      document.getElementById("btn-join-room").textContent = text.joinRoom;
+      document.getElementById("btn-close-online").textContent = text.close;
+      document.getElementById("btn-bot").textContent = text.bot;
+      document.getElementById("btn-tutorial").textContent = text.tutorial;
+      document.getElementById("btn-restart").textContent = text.menu;
+      document.getElementById("btn-end-turn").textContent = text.endTurn;
+      document.getElementById("bot-difficulty-label").textContent = text.botDifficulty;
+      const botDifficultySelect = document.getElementById("bot-difficulty");
+      botDifficultySelect.options[0].textContent = text.easy;
+      botDifficultySelect.options[1].textContent = text.normal;
+      botDifficultySelect.options[2].textContent = text.hard;
+      const soundToggle = document.getElementById("setting-sound-toggle");
+      const effectsToggle = document.getElementById("setting-effects-toggle");
+      soundToggle.textContent = soundEnabled ? text.on : text.off;
+      effectsToggle.textContent = visualEffectsEnabled ? text.on : text.off;
+      document.documentElement.lang = language;
+      if (document.getElementById("tutorial-modal").classList.contains("open")) showTutorialStep();
+    }
+
+    // ========== HELPERS ==========
+    function chebyshev(r1, c1, r2, c2) {
+      return Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2));
+    }
+
+    function pieceName(p) {
+      return `${p.owner === "blue" ? "Blue" : "Red"} ${PIECE_TYPES[p.type].name}`;
+    }
+
+    function getPieceAt(r, c) {
+      return pieces.find(p => p.hp > 0 && p.r === r && p.c === c && !p.isBarrier && p.r >= 0);
+    }
+
+    function getBarrierAt(r, c) {
+      return pieces.find(p => p.isBarrier && p.hp > 0 && p.r === r && p.c === c);
+    }
+
+    function getLiving(owner) {
+      return pieces.filter(p => p.owner === owner && p.hp > 0 && !p.isBarrier && p.r >= 0);
+    }
+
+    function getLivingEnemies(owner) {
+      return pieces.filter(p => p.owner !== owner && p.hp > 0 && !p.isBarrier);
+    }
+
+    function log(msg, owner = "system") {
+      const el = document.getElementById("log");
+      const entry = document.createElement("div");
+      entry.className = `log-entry ${owner}`;
+      entry.textContent = msg;
+      el.prepend(entry);
+    }
+
+    function dealDamage(target, amount, state, deferResolution = false) {
+      if (!target) return;
+      let dmg = amount;
+      if (target.fortified) {
+        dmg = Math.floor(dmg * 0.5);
+        log(`${pieceName(target)}'s Fortify reduces damage!`, target.owner);
+      }
+      target.hp = Math.max(0, target.hp - dmg);
+      spawnBattleEffect(target.r, target.c, target.isBarrier ? "" : "attack");
+      if (target.isBarrier) {
+        if (target.hp <= 0) {
+          log("A barrier collapses!", "system");
+          pieces = pieces.filter(p => p.id !== target.id);
+        }
+      } else {
+        if (!deferResolution) updatePieceVisual(target);
+        if (target.hp <= 0) {
+          log(`${pieceName(target)} has been defeated!`, "system");
+          if (!deferResolution) checkWin();
+        }
+      }
+      if (!deferResolution) renderBoard();
+    }
+
+    function applyBombermanBlast(piece, centerR, centerC, radius, damage, includeSelf = false) {
+      const targets = getLivingEnemies(piece.owner).filter(target =>
+        Math.abs(target.r - centerR) <= radius && Math.abs(target.c - centerC) <= radius
+      );
+      if (includeSelf && piece.hp > 0) targets.push(piece);
+      targets.forEach(target => dealDamage(target, damage, null, true));
+      renderBoard();
+      updateRosters();
+      checkWin();
+      return targets;
+    }
+
+    function checkWin() {
+      const blueAlive = getLiving("blue").length;
+      const redAlive = getLiving("red").length;
+      if (blueAlive === 0 || redAlive === 0) {
+        gameOver = true;
+        clearTimeout(botTurnWatchdog);
+        botTurnWatchdog = null;
+        botTurnWatchdogGeneration++;
+        const winner = blueAlive === 0 && redAlive === 0
+          ? null
+          : blueAlive > 0 ? "Blue" : "Red";
+        document.getElementById("winner-text").textContent = winner ? `${winner} Wins!` : "Draw!";
+        document.getElementById("winner-description").textContent = winner
+          ? "All enemy pieces have been eliminated."
+          : "Both teams have been eliminated.";
+        document.getElementById("winner-overlay").classList.add("show");
+        log(winner ? `${winner} wins the battle!` : "The battle ends in a draw.", "system");
+        playSound("victory");
+      }
+    }
+
+    // ========== INIT ==========
+    function createPiece(type, owner, r, c) {
+      const def = PIECE_TYPES[type];
+      return {
+        id: ++idCounter,
+        type,
+        owner,
+        r, c,
+        hp: def.maxHp,
+        maxHp: def.maxHp,
+        cooldown: 0,
+        hasActed: false,
+        fortified: false
+      };
+    }
+
+    let placementPhase = false;
+    let piecesToPlace = [];
+    let selectedToPlace = null;
+    let vsBot = false;
+    let botDifficulty = "easy";
+    let onlineRole = null;
+    let onlineConnection = null;
+    let onlineDataChannel = null;
+    let onlineRoomId = null;
+    let onlineRoomToken = null;
+    let onlinePollGeneration = 0;
+    let botTurnWatchdog = null;
+    let botTurnWatchdogGeneration = 0;
+    const botTurnTimeout = 2000;
+
+    function onlinePlayerColor() {
+      return onlineRole === "host" ? "blue" : onlineRole === "guest" ? "red" : null;
+    }
+
+    function setOnlineStatus(message) {
+      document.getElementById("online-status").textContent = message;
+    }
+
+    function disconnectOnlineGame() {
+      onlinePollGeneration += 1;
+      if (onlineRoomId && onlineRoomToken) {
+        fetchRoomApi("/api/rooms/leave", {roomId: onlineRoomId, token: onlineRoomToken})
+          .catch(error => {
+            if (error.status !== 404) console.error("Could not close the online room:", error);
+          });
+      }
+      if (onlineDataChannel) onlineDataChannel.close();
+      if (onlineConnection) onlineConnection.close();
+      onlineDataChannel = null;
+      onlineConnection = null;
+      onlineRoomId = null;
+      onlineRoomToken = null;
+      onlineRole = null;
+    }
+
+    async function fetchRoomApi(path, payload) {
+      let response;
+      try {
+        response = await fetch(path, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          cache: "no-store",
+          body: JSON.stringify(payload)
+        });
+      } catch (error) {
+        throw new Error("Could not reach the room server. Open the game from its server URL and check your connection.");
+      }
+      let result;
+      try {
+        result = await response.json();
+      } catch (error) {
+        throw new Error(`Room server returned an invalid response (${response.status}).`);
+      }
+      if (!response.ok) {
+        const error = new Error(result.error || `Room server error (${response.status}).`);
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    }
+
+    function readRoomPassword(inputId) {
+      const password = document.getElementById(inputId).value;
+      const length = Array.from(password).length;
+      if (length < 8 || length > 128) {
+        throw new Error("Use a password between 8 and 128 characters.");
+      }
+      return password;
+    }
+
+    function waitForIceGathering(peer) {
+      if (peer.iceGatheringState === "complete") return Promise.resolve(true);
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+          peer.removeEventListener("icegatheringstatechange", handleStateChange);
+          const hasCandidate = peer.localDescription?.sdp?.includes("a=candidate:");
+          if (hasCandidate) {
+            resolve(false);
+          } else {
+            reject(new Error("ICE gathering timed out without a usable candidate. Check your network and try again."));
+          }
+        }, 8000);
+        const handleStateChange = () => {
+          if (peer.iceGatheringState !== "complete") return;
+          clearTimeout(timeout);
+          peer.removeEventListener("icegatheringstatechange", handleStateChange);
+          resolve(true);
+        };
+        peer.addEventListener("icegatheringstatechange", handleStateChange);
+      });
+    }
+
+    function attachOnlineDataChannel(channel) {
+      onlineDataChannel = channel;
+      channel.onopen = () => {
+        setOnlineStatus("Connected. Host plays Blue; guest plays Red.");
+        if (onlineRole === "host") publishOnlineGameState();
+      };
+      channel.onclose = () => setOnlineStatus("The peer connection was closed.");
+      channel.onerror = () => setOnlineStatus("The peer connection encountered an error.");
+      channel.onmessage = event => {
+        let message;
+        try {
+          message = JSON.parse(event.data);
+        } catch (error) {
+          setOnlineStatus("Received invalid game data.");
+          console.error("Could not parse online game data:", error);
+          return;
+        }
+        if (message.type !== "game-state") {
+          setOnlineStatus("Received an unsupported message from the other player.");
+          return;
+        }
+        applyOnlineGameState(message.state);
+      };
+    }
+
+    function publishOnlineGameState() {
+      if (!onlineDataChannel || onlineDataChannel.readyState !== "open") return;
+      const state = {
+        pieces,
+        currentPlayer,
+        turn,
+        gameOver,
+        idCounter,
+        placementPhase,
+        log: Array.from(document.querySelectorAll("#log .log-entry")).slice(0, 100).map(entry => ({
+          owner: ["blue", "red", "system"].find(owner => entry.classList.contains(owner)) || "system",
+          text: entry.textContent
+        }))
+      };
+      try {
+        onlineDataChannel.send(JSON.stringify({type: "game-state", state}));
+      } catch (error) {
+        setOnlineStatus("Could not send the game update. Check the connection.");
+        console.error("Could not send online game state:", error);
+      }
+    }
+
+    function applyOnlineGameState(state) {
+      const validPieceTypes = [...Object.keys(PIECE_TYPES), "barrier"];
+      const valid = state && Array.isArray(state.pieces) &&
+        state.pieces.length <= 100 &&
+        state.pieces.every(piece =>
+          piece && Number.isInteger(piece.id) &&
+          validPieceTypes.includes(piece.type) &&
+          ["blue", "red"].includes(piece.owner) &&
+          Number.isInteger(piece.r) && piece.r >= -1 && piece.r < 8 &&
+          Number.isInteger(piece.c) && piece.c >= -1 && piece.c < 8 &&
+          Number.isFinite(piece.hp) && Number.isFinite(piece.maxHp) &&
+          Number.isInteger(piece.cooldown) && typeof piece.hasActed === "boolean"
+        ) &&
+        ["blue", "red"].includes(state.currentPlayer) &&
+        Number.isInteger(state.turn) && state.turn >= 1 &&
+        Number.isInteger(state.idCounter) && typeof state.gameOver === "boolean" &&
+        typeof state.placementPhase === "boolean" && Array.isArray(state.log);
+      if (!valid) {
+        setOnlineStatus("Received invalid game state.");
+        return;
+      }
+
+      pieces = state.pieces.map(piece => ({...piece}));
+      currentPlayer = state.currentPlayer;
+      turn = state.turn;
+      gameOver = state.gameOver;
+      idCounter = state.idCounter;
+      placementPhase = state.placementPhase;
+      selectedId = null;
+      mode = null;
+      selectedToPlace = null;
+      piecesToPlace = placementPhase ? pieces.filter(piece =>
+        piece.owner === currentPlayer && piece.r < 0
+      ) : [];
+
+      const logElement = document.getElementById("log");
+      logElement.innerHTML = "";
+      state.log.slice(0, 100).forEach(entry => {
+        if (!entry || typeof entry.text !== "string" ||
+            !["blue", "red", "system"].includes(entry.owner)) return;
+        const logEntry = document.createElement("div");
+        logEntry.className = `log-entry ${entry.owner}`;
+        logEntry.textContent = entry.text;
+        logElement.appendChild(logEntry);
+      });
+
+      document.getElementById("winner-overlay").classList.toggle("show", gameOver);
+      if (gameOver) {
+        const blueAlive = getLiving("blue").length;
+        const redAlive = getLiving("red").length;
+        const winner = blueAlive === 0 && redAlive === 0
+          ? null
+          : blueAlive > 0 ? "Blue" : "Red";
+        document.getElementById("winner-text").textContent = winner ? `${winner} Wins!` : "Draw!";
+        document.getElementById("winner-description").textContent = winner
+          ? "All enemy pieces have been eliminated."
+          : "Both teams have been eliminated.";
+      }
+      renderBoard();
+      updateUI();
+      updateRosters();
+      if (placementPhase && currentPlayer === onlinePlayerColor()) {
+        showPlacementMenu();
+      } else {
+        document.getElementById("placement-menu").style.display = "none";
+      }
+      if (onlineRole && currentPlayer !== onlinePlayerColor()) {
+        document.getElementById("hint-text").textContent =
+          `Waiting for ${currentPlayer === "blue" ? "Blue" : "Red"} to act.`;
+      }
+    }
+
+    async function createOnlineRoom() {
+      if (!window.RTCPeerConnection) {
+        setOnlineStatus("This browser does not support WebRTC.");
+        return;
+      }
+      let password;
+      try {
+        password = readRoomPassword("host-password");
+      } catch (error) {
+        setOnlineStatus(error.message);
+        return;
+      }
+      disconnectOnlineGame();
+      onlineRole = "host";
+      vsBot = false;
+      document.getElementById("main-menu").classList.remove("open");
+      initGame();
+
+      try {
+        const peer = new RTCPeerConnection({
+          iceServers: [{urls: "stun:stun.l.google.com:19302"}]
+        });
+        onlineConnection = peer;
+        attachOnlineDataChannel(peer.createDataChannel("crownfall-game"));
+        const offer = await peer.createOffer();
+        await peer.setLocalDescription(offer);
+        setOnlineStatus("Preparing your password room…");
+        await waitForIceGathering(peer);
+        const room = await fetchRoomApi("/api/rooms/create", {
+          password,
+          offer: peer.localDescription
+        });
+        onlineRoomId = room.roomId;
+        onlineRoomToken = room.token;
+        setOnlineStatus("Room created. Share your password with the other player and wait for them to join.");
+        const generation = ++onlinePollGeneration;
+        pollOnlineRoomAnswer(room.roomId, room.token, generation);
+      } catch (error) {
+        disconnectOnlineGame();
+        setOnlineStatus(`Could not create room: ${error.message}`);
+        console.error("Could not create online room:", error);
+      }
+    }
+
+    async function joinOnlineRoom() {
+      if (!window.RTCPeerConnection) {
+        setOnlineStatus("This browser does not support WebRTC.");
+        return;
+      }
+      let password;
+      try {
+        password = readRoomPassword("guest-password");
+      } catch (error) {
+        setOnlineStatus(error.message);
+        return;
+      }
+
+      disconnectOnlineGame();
+      onlineRole = "guest";
+      vsBot = false;
+      try {
+        setOnlineStatus("Looking for the room…");
+        const room = await fetchRoomApi("/api/rooms/join", {password});
+        onlineRoomId = room.roomId;
+        onlineRoomToken = room.token;
+        document.getElementById("main-menu").classList.remove("open");
+        initGame();
+        const peer = new RTCPeerConnection({
+          iceServers: [{urls: "stun:stun.l.google.com:19302"}]
+        });
+        onlineConnection = peer;
+        peer.ondatachannel = event => attachOnlineDataChannel(event.channel);
+        await peer.setRemoteDescription(room.offer);
+        const answer = await peer.createAnswer();
+        await peer.setLocalDescription(answer);
+        setOnlineStatus("Connecting to the host…");
+        const gatheringComplete = await waitForIceGathering(peer);
+        await fetchRoomApi("/api/rooms/answer", {
+          roomId: room.roomId,
+          token: room.token,
+          answer: peer.localDescription
+        });
+        if (onlineDataChannel && onlineDataChannel.readyState === "open") {
+          setOnlineStatus("Connected. Host plays Blue; guest plays Red.");
+        } else {
+          setOnlineStatus(gatheringComplete
+            ? "Answer sent. Connecting to the host…"
+            : "Answer sent while network candidates are still gathering. Connecting…");
+        }
+      } catch (error) {
+        disconnectOnlineGame();
+        setOnlineStatus(`Could not join room: ${error.message}`);
+        console.error("Could not join online room:", error);
+      }
+    }
+
+    async function pollOnlineRoomAnswer(roomId, token, generation) {
+      while (generation === onlinePollGeneration && onlineRole === "host") {
+        try {
+          const result = await fetchRoomApi("/api/rooms/poll-answer", {roomId, token});
+          if (generation !== onlinePollGeneration || onlineRole !== "host") return;
+          if (result.status === "waiting") continue;
+          try {
+            await onlineConnection.setRemoteDescription(result.answer);
+          } catch (error) {
+            setOnlineStatus(`Could not connect to the guest: ${error.message}`);
+            return;
+          }
+          setOnlineStatus("Guest joined. Host plays Blue; guest plays Red.");
+          return;
+        } catch (error) {
+          if (generation !== onlinePollGeneration || onlineRole !== "host") return;
+          if (error.status && error.status < 500) {
+            disconnectOnlineGame();
+            setOnlineStatus(`Room closed: ${error.message}`);
+            return;
+          }
+          setOnlineStatus(`Waiting for the guest; room connection error: ${error.message}`);
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+      }
+    }
+
+    function startGame(botMode) {
+      disconnectOnlineGame();
+      vsBot = botMode;
+      botDifficulty = document.getElementById("bot-difficulty").value;
+      document.getElementById("main-menu").classList.remove("open");
+      initGame();
+    }
+
+    function botUseAbility(piece) {
+      const def = PIECE_TYPES[piece.type];
+      if (piece.cooldown > 0) return false;
+      if (def.abilityPassive) return false;
+
+      if (piece.type === "bomberman") {
+        const enemies = getLivingEnemies(piece.owner).filter(enemy =>
+          Math.abs(enemy.r - piece.r) <= 2 && Math.abs(enemy.c - piece.c) <= 2
+        );
+        if (enemies.length === 0 || piece.hp <= 4) return false;
+        piece.hasActed = true;
+        piece.cooldown = def.abilityCd;
+        def.ability(piece);
+        playSound("ability");
+        finishPieceAction(piece);
+        return true;
+      }
+
+      if (piece.type === "archer") {
+        const targets = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (!canAttack(piece, r, c, true)) continue;
+            const target = getPieceAt(r, c) || getBarrierAt(r, c);
+            if (target && !targets.some(existing => existing.id === target.id)) targets.push(target);
+          }
+        }
+        if (targets.length === 0) return false;
+        piece.hasActed = true;
+        const shots = targets.length === 1 ? [targets[0], targets[0]] : targets.slice(0, 2);
+        shots.forEach(target => {
+          if (gameOver) return;
+          if (target.hp <= 0) return;
+          dealDamage(target, 2, null);
+          playSound(target.isBarrier ? "barrier" : "attack");
+        });
+        log(`${pieceName(piece)} uses Double Shot.`, "red");
+        piece.cooldown = def.abilityCd;
+        finishPieceAction(piece);
+        return true;
+      }
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (!canAttack(piece, r, c, true)) continue;
+          const target = getPieceAt(r, c) || getBarrierAt(r, c);
+          if (piece.type === "paladin" && target) continue;
+          if (piece.type === "wizard" && !getLivingEnemies(piece.owner).some(enemy =>
+            Math.abs(enemy.r - r) <= 1 && Math.abs(enemy.c - c) <= 1
+          )) continue;
+
+          piece.hasActed = true;
+          piece.cooldown = def.abilityCd;
+          def.ability(piece, target, {r, c});
+          playSound(piece.type === "cleric" ? "heal" : piece.type === "paladin" ? "barrier" : "ability");
+          finishPieceAction(piece);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function botTurn() {
+      if (!vsBot || currentPlayer !== "red" || gameOver || placementPhase) return;
+      checkWin();
+      if (gameOver) return;
+      scheduleBotTurnWatchdog();
+
+      const myPieces = getLiving("red").filter(p => !p.hasActed && p.r >= 0);
+      if (myPieces.length === 0) {
+        setTimeout(() => {
+          if (currentPlayer === "red" && !gameOver) endTurn(true);
+        }, 500);
+        return;
+      }
+
+      const piece = myPieces[0];
+      if (piece.hasActed) {
+        setTimeout(botTurn, 300);
+        return;
+      }
+
+      const enemies = getLiving("blue");
+
+      if (piece.type === "bomberman" && piece.cooldown === 0 && piece.hp > 4) {
+        const enemiesInBlast = enemies.filter(enemy =>
+          Math.abs(enemy.r - piece.r) <= 2 && Math.abs(enemy.c - piece.c) <= 2
+        );
+        if (enemiesInBlast.length >= 2 ||
+            enemiesInBlast.some(enemy => enemy.hp <= PIECE_TYPES.bomberman.abilityDmg)) {
+          if (botUseAbility(piece)) {
+            setTimeout(botTurn, 650);
+            return;
+          }
+        }
+      }
+
+      if (piece.type === "bomberman") {
+        let areaChoice = null;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (!canAttack(piece, r, c, false)) continue;
+            const targets = enemies.filter(enemy =>
+              Math.abs(enemy.r - r) <= 1 && Math.abs(enemy.c - c) <= 1
+            );
+            if (targets.length === 0) continue;
+            const score = targets.reduce((total, enemy) =>
+              total + (enemy.hp <= PIECE_TYPES.bomberman.attackDmg ? 3 : 1), 0
+            );
+            if (!areaChoice || score > areaChoice.score) areaChoice = {r, c, score};
+          }
+        }
+        if (areaChoice) {
+          piece.hasActed = true;
+          const targets = applyBombermanBlast(
+            piece, areaChoice.r, areaChoice.c, 1, PIECE_TYPES.bomberman.attackDmg
+          );
+          playSound("attack");
+          log(`${pieceName(piece)} attacks an area! ${targets.length} enemies hit for 2 damage.`, "red");
+          finishPieceAction(piece);
+          setTimeout(botTurn, 650);
+          return;
+        }
+      }
+
+      // Easy keeps the original first-valid-target behavior. Higher difficulties
+      // prioritize kills and more dangerous, weakened targets.
+      let attackChoice = null;
+      for (let er = 0; er < 8; er++) {
+        for (let ec = 0; ec < 8; ec++) {
+          if (!canAttack(piece, er, ec, false)) continue;
+          const target = getPieceAt(er, ec) || getBarrierAt(er, ec);
+          if (!target || target.owner === piece.owner) continue;
+
+          if (botDifficulty === "easy") {
+            attackChoice = target;
+            break;
+          }
+
+          const damage = PIECE_TYPES[piece.type].attackDmg;
+          const killBonus = target.hp <= damage ? (botDifficulty === "hard" ? 100 : 35) : 0;
+          const threatBonus = target.isBarrier ? 0 : PIECE_TYPES[target.type].attackDmg * (botDifficulty === "hard" ? 2 : 0.6);
+          const score = killBonus + (target.maxHp - target.hp) * (botDifficulty === "hard" ? 0.8 : 0.4) + threatBonus;
+          if (!attackChoice || score > attackChoice.score) attackChoice = { target, score };
+        }
+        if (attackChoice && botDifficulty === "easy") break;
+      }
+      if (attackChoice) {
+        const target = botDifficulty === "easy" ? attackChoice : attackChoice.target;
+        piece.hasActed = true;
+        dealDamage(target, PIECE_TYPES[piece.type].attackDmg, null);
+        playSound(target.isBarrier ? "barrier" : "attack");
+        log(`${pieceName(piece)} attacks ${target.isBarrier ? "barrier" : pieceName(target)}.`, "red");
+        if (piece.type === "reaper" && !target.isBarrier &&
+            target.owner !== piece.owner && target.hp <= 0 && !gameOver) {
+          piece.hasActed = false;
+          selectedId = null;
+          mode = null;
+          renderBoard();
+          updateUI();
+          document.getElementById("hint-text").textContent =
+            (reaperUiTranslations[currentLanguage] || reaperUiTranslations.en).capture;
+          setTimeout(botTurn, 650);
+          return;
+        }
+        finishPieceAction(piece);
+      }
+      if (piece.hasActed) {
+        setTimeout(botTurn, 650);
+        return;
+      }
+
+      if (botUseAbility(piece)) {
+        setTimeout(botTurn, 650);
+        return;
+      }
+
+      // Move toward the nearest enemy. If no square reduces distance, use
+      // the closest legal square (including sideways movement) so the bot
+      // does not stall or skip its move unnecessarily.
+      if (enemies.length > 0) {
+        const nearest = enemies.reduce((best, enemy) => {
+          const distance = chebyshev(piece.r, piece.c, enemy.r, enemy.c);
+          const bestDistance = chebyshev(piece.r, piece.c, best.r, best.c);
+          if (botDifficulty === "easy") return distance < bestDistance ? enemy : best;
+          const threatWeight = botDifficulty === "hard" ? 0.35 : 0.15;
+          const score = distance - PIECE_TYPES[enemy.type].attackDmg * threatWeight;
+          const bestScore = bestDistance - PIECE_TYPES[best.type].attackDmg * threatWeight;
+          return score < bestScore ? enemy : best;
+        });
+        let moveTo = null;
+        let bestD = Infinity;
+
+        for (let mr = 0; mr < 8; mr++) {
+          for (let mc = 0; mc < 8; mc++) {
+            if (!canMoveTo(piece, mr, mc)) continue;
+            let d = chebyshev(mr, mc, nearest.r, nearest.c);
+            if (botDifficulty === "hard") {
+              enemies.forEach(enemy => {
+                const enemyRange = PIECE_TYPES[enemy.type].attackRange;
+                if (chebyshev(mr, mc, enemy.r, enemy.c) <= enemyRange) d += 2.5;
+              });
+            }
+            if (d < bestD) {
+              bestD = d;
+              moveTo = { r: mr, c: mc };
+            }
+          }
+        }
+
+        if (moveTo) {
+          piece.r = moveTo.r;
+          piece.c = moveTo.c;
+          log(`${pieceName(piece)} moves.`, "red");
+          playSound("move");
+          finishPieceAction(piece);
+          setTimeout(botTurn, 650);
+          return;
+        }
+      }
+
+      // Skip this piece
+      finishPieceAction(piece);
+      setTimeout(botTurn, 400);
+    }
+
+    function initGame() {
+      clearTimeout(botTurnWatchdog);
+      botTurnWatchdog = null;
+      botTurnWatchdogGeneration++;
+      pieces = [];
+      idCounter = 0;
+      currentPlayer = "blue";
+      turn = 1;
+      selectedId = null;
+      mode = null;
+      gameOver = false;
+      placementPhase = true;
+      // Offer six piece types; each player places only five.
+      const types = Object.keys(PIECE_TYPES);
+      types.forEach(t => {
+        pieces.push(createPiece(t, "blue", -1, -1));
+        pieces.push(createPiece(t, "red", -1, -1));
+      });
+
+      piecesToPlace = pieces.filter(p => p.owner === "blue");
+      selectedToPlace = null;
+      document.getElementById("winner-overlay").classList.remove("show");
+      document.getElementById("log").innerHTML = "";
+      log("Setup phase: Blue places pieces on the bottom two rows.", "system");
+      renderBoard();
+      updateUI();
+      updateRosters();
+      showPlacementMenu();
+    }
+
+    const originalShowPlacementMenu = showPlacementMenu;
+    showPlacementMenu = function() {
+      originalShowPlacementMenu();
+      if (vsBot && currentPlayer === "red" && placementPhase) {
+        setTimeout(() => {
+          while (piecesToPlace.length > MAX_PIECES_PER_PLAYER) {
+            const unusedIndex = Math.floor(Math.random() * piecesToPlace.length);
+            const [unusedPiece] = piecesToPlace.splice(unusedIndex, 1);
+            pieces = pieces.filter(piece => piece.id !== unusedPiece.id);
+          }
+          while (piecesToPlace.length > 0) {
+            const piece = piecesToPlace.shift();
+            const valid = [];
+            for (let r = 0; r <= 1; r++) {
+              for (let c = 0; c < 8; c++) {
+                if (!getPieceAt(r, c) && !getBarrierAt(r, c)) valid.push({r, c});
+              }
+            }
+            if (valid.length) {
+              const spot = valid[Math.floor(Math.random() * valid.length)];
+              piece.r = spot.r;
+              piece.c = spot.c;
+            }
+          }
+          placementPhase = false;
+          currentPlayer = "blue";
+          document.getElementById("placement-menu").style.display = "none";
+          log("Battle begins! Blue moves first.", "system");
+          document.getElementById("hint-text").textContent = "Select one of your pieces.";
+          renderBoard();
+          updateUI();
+          updateRosters();
+        }, 500);
+      }
+    };
+
+    function showPlacementMenu() {
+      const menu = document.getElementById("placement-menu");
+      const buttons = document.getElementById("placement-buttons");
+      if (onlineRole && currentPlayer !== onlinePlayerColor()) {
+        menu.style.display = "none";
+        document.getElementById("hint-text").textContent =
+          `Waiting for ${currentPlayer === "blue" ? "Blue" : "Red"} to place pieces.`;
+        return;
+      }
+      if (!placementPhase || piecesToPlace.length === 0) {
+        menu.style.display = "none";
+        return;
+      }
+      menu.style.display = "block";
+      buttons.innerHTML = "";
+      piecesToPlace.forEach(p => {
+        const def = PIECE_TYPES[p.type];
+        const btn = document.createElement("button");
+        const isRed = currentPlayer === "red";
+        btn.className = (isRed ? "btn-danger" : "btn-primary") + (selectedToPlace === p.id ? " btn-accent" : "");
+        btn.textContent = def.symbol + " " + def.name;
+        btn.onclick = () => {
+          selectedToPlace = p.id;
+          showPlacementMenu();
+          document.getElementById("hint-text").textContent = "Click a square on your first two rows to place " + def.name + ".";
+        };
+        buttons.appendChild(btn);
+      });
+      const placedCount = pieces.filter(piece =>
+        piece.owner === currentPlayer && piece.r >= 0
+      ).length;
+      const placementsLeft = Math.max(0, MAX_PIECES_PER_PLAYER - placedCount);
+      document.getElementById("hint-text").textContent =
+        "Choose a piece, then place it on your first two rows. Choose 5 total; pieces left: " + placementsLeft;
+    }
+
+    // ========== RENDER ==========
+    function renderBoard() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement("div");
+          sq.className = `square ${(r + c) % 2 === 0 ? "light" : "dark"}`;
+          sq.dataset.r = r;
+          sq.dataset.c = c;
+          sq.addEventListener("click", () => onSquareClick(r, c));
+
+          const piece = getPieceAt(r, c);
+          const barrier = getBarrierAt(r, c);
+          if (piece) {
+            sq.appendChild(createPieceElement(piece));
+            if (selectedId === piece.id) {
+              sq.classList.add("selected");
+              if (piece.owner === currentPlayer && !piece.hasActed && !mode) {
+                sq.appendChild(createActionMenu(piece));
+              }
+            }
+          } else if (barrier) {
+            const bar = document.createElement("div");
+            bar.className = "barrier";
+            bar.title = `Barrier (${barrier.hp}/10 HP)`;
+            bar.innerHTML = `<div class="hp-bar" style="width:70%;margin-top:4px;height:10px;display:flex;align-items:center;justify-content:center;position:relative"><div class="hp-fill" style="width:${(barrier.hp/10)*100}%;background:#94a3b8;height:100%;position:absolute;left:0"></div><span class="hp-number" style="position:relative;z-index:2">${barrier.hp}</span></div>`;
+            sq.appendChild(bar);
+          }
+
+          // Highlights
+          if (selectedId !== null && mode) {
+            const sel = pieces.find(p => p.id === selectedId);
+            if (sel && sel.owner === currentPlayer && !sel.hasActed) {
+              if (mode === "move" && canMoveTo(sel, r, c)) {
+                sq.classList.add("highlight-move");
+              } else if ((mode === "attack" || mode === "ability") && canAttack(sel, r, c, mode === "ability")) {
+                sq.classList.add("highlight-attack");
+              }
+            }
+          }
+
+          board.appendChild(sq);
+        }
+      }
+    }
+
+    function createActionMenu(p) {
+      const def = PIECE_TYPES[p.type];
+      const abilityReady = p.cooldown === 0;
+      const menu = document.createElement("div");
+      let cls = "action-menu";
+      // Flip below if near top edge, or always for red; also edge shifts
+      if (p.r <= 1 || p.owner === "red") cls += " below";
+      if (p.c <= 1) cls += " left-edge";
+      else if (p.c >= 6) cls += " right-edge";
+      menu.className = cls;
+      menu.innerHTML = `
+        <button class="btn-primary" onclick="setMode('move'); event.stopPropagation();">Move</button>
+        <button class="btn-danger" onclick="setMode('attack'); event.stopPropagation();">Attack</button>
+        ${def.abilityPassive ? "" : `<button class="btn-accent" ${!abilityReady ? "disabled" : ""} onclick="setMode('ability'); event.stopPropagation();">${def.abilityName}${!abilityReady ? " (" + p.cooldown + ")" : ""}</button>`}
+        <button class="btn-ghost" onclick="skipPieceTurn(); event.stopPropagation();">${translations[currentLanguage].skip}</button>
+      `;
+      return menu;
+    }
+
+    function createPieceElement(p) {
+      const def = PIECE_TYPES[p.type];
+      const el = document.createElement("div");
+      el.className = `piece ${p.owner}${p.hasActed ? " acted" : ""}`;
+      el.title = `${def.name} (${p.hp}/${p.maxHp} HP)`;
+      el.innerHTML = `
+        <span style="font-size:1.25rem;line-height:1;margin-top:-6px">${def.symbol}</span>
+        <div class="hp-bar"><div class="hp-fill ${hpClass(p)}" style="width:${(p.hp/p.maxHp)*100}%"></div><span class="hp-number">${p.hp}</span></div>
+      `;
+      if (p.cooldown > 0) {
+        const badge = document.createElement("div");
+        badge.className = "cd-badge";
+        badge.textContent = p.cooldown;
+        el.appendChild(badge);
+      }
+      return el;
+    }
+
+    function hpClass(p) {
+      const pct = p.hp / p.maxHp;
+      if (pct <= 0.3) return "critical";
+      if (pct <= 0.6) return "low";
+      return "";
+    }
+
+    function updatePieceVisual(p) {
+      // Full re-render is simpler and reliable
+      renderBoard();
+      updateRosters();
+      if (selectedId === p.id) showPieceDetails(p);
+    }
+
+    function updateRosters() {
+      ["blue", "red"].forEach(owner => {
+        const el = document.getElementById(`roster-${owner}`);
+        el.innerHTML = "";
+        pieces.filter(p => p.owner === owner).forEach(p => {
+          const def = PIECE_TYPES[p.type];
+          const item = document.createElement("div");
+          item.className = `roster-item${p.hp <= 0 ? " dead" : ""}`;
+          item.innerHTML = `
+            <div class="dot ${owner}"></div>
+            <span>${def.symbol} ${def.name}</span>
+            <span style="margin-left:auto;color:var(--muted)">${p.r < 0 ? "Not placed" : (p.hp > 0 ? p.hp + "/" + p.maxHp : "Fallen")}</span>
+          `;
+          el.appendChild(item);
+        });
+      });
+    }
+
+    function updateUI() {
+      const tag = document.getElementById("current-player");
+      if (placementPhase) {
+        tag.textContent = currentPlayer === "blue" ? "Blue Setup" : "Red Setup";
+        tag.className = `player-tag ${currentPlayer}`;
+        document.getElementById("turn-number").textContent = "Setup";
+        document.getElementById("btn-end-turn").disabled = true;
+      } else {
+        tag.textContent = currentPlayer === "blue" ? "Blue's Turn" : "Red's Turn";
+        tag.className = `player-tag ${currentPlayer}`;
+        document.getElementById("turn-number").textContent = turn;
+        document.getElementById("btn-end-turn").disabled =
+          (vsBot && currentPlayer === "red") ||
+          (onlineRole && currentPlayer !== onlinePlayerColor());
+      }
+
+      if (selectedId) {
+        const p = pieces.find(x => x.id === selectedId);
+        if (p) showPieceDetails(p);
+      } else {
+        document.getElementById("piece-details").innerHTML =
+          `<p style="color:var(--muted)">Click a piece to see its stats and actions.</p>`;
+      }
+    }
+
+    function showPieceDetails(p) {
+      const def = PIECE_TYPES[p.type];
+      const canAct = p.owner === currentPlayer && !p.hasActed && !gameOver && p.hp > 0;
+      const abilityReady = p.cooldown === 0;
+      const abilityText = p.type === "reaper"
+        ? (reaperUiTranslations[currentLanguage] || reaperUiTranslations.en).passive
+        : def.abilityDesc;
+      const abilityLabel = p.type === "reaper"
+        ? (reaperUiTranslations[currentLanguage] || reaperUiTranslations.en).passiveLabel
+        : def.abilityName;
+
+      document.getElementById("piece-details").innerHTML = `
+        <div class="name" style="color:${p.owner === "blue" ? "var(--blue)" : "var(--red)"}">
+          ${def.symbol} ${def.name}
+        </div>
+        <div class="stats-grid">
+          <div><span>HP</span><br><strong>${p.hp} / ${p.maxHp}</strong></div>
+          <div><span>Move</span><br><strong>${def.moveRange} squares</strong></div>
+          <div><span>Attack</span><br><strong>${def.attackDmg} dmg · range ${def.attackRange}${def.attackArea ? " · " + def.attackArea : ""}</strong></div>
+          ${def.abilityPassive ? "" : `<div><span>Cooldown</span><br><strong>${p.cooldown > 0 ? p.cooldown + " turns" : "Ready"}</strong></div>`}
+        </div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.4rem">
+          <strong>${abilityLabel}:</strong> ${abilityText}
+        </p>
+        ${p.fortified ? `<p style="color:var(--accent);font-size:0.85rem">🛡 Fortified (damage reduced)</p>` : ""}
+        <div class="action-buttons">
+          <button class="btn-primary" ${!canAct ? "disabled" : ""} onclick="setMode('move')">Move</button>
+          <button class="btn-danger" ${!canAct ? "disabled" : ""} onclick="setMode('attack')">Attack</button>
+          ${def.abilityPassive ? "" : `<button class="btn-accent" ${!canAct || !abilityReady ? "disabled" : ""} onclick="setMode('ability')">${def.abilityName}${!abilityReady ? ` (${p.cooldown})` : ""}</button>`}
+          <button class="btn-ghost" ${!canAct ? "disabled" : ""} onclick="skipPieceTurn()">${translations[currentLanguage].skip}</button>
+        </div>
+      `;
+    }
+
+    // ========== SOUND EFFECTS ==========
+    let soundEnabled = true;
+    let audioContext = null;
+
+    function playTone(frequency, duration = 0.08, type = "sine", volume = 0.04, delay = 0) {
+      if (!soundEnabled) return;
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) return;
+      audioContext ??= new AudioContextConstructor();
+
+      const scheduleTone = () => {
+        if (!soundEnabled) return;
+        const start = audioContext.currentTime + delay;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, start);
+        const scaledVolume = volume * soundVolume;
+        gain.gain.setValueAtTime(scaledVolume, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration);
+      };
+
+      if (audioContext.state !== "running") {
+        audioContext.resume().then(scheduleTone).catch(error => {
+          console.error("Unable to resume audio context:", error);
+        });
+      } else {
+        scheduleTone();
+      }
+    }
+
+    function playSound(name) {
+      if (name === "move") {
+        playTone(220, 0.07, "triangle", 0.035);
+        playTone(330, 0.06, "triangle", 0.025, 0.07);
+      } else if (name === "attack") {
+        playTone(110, 0.11, "square", 0.035);
+        playTone(80, 0.13, "sawtooth", 0.025, 0.05);
+      } else if (name === "barrier") {
+        playTone(180, 0.12, "triangle", 0.04);
+        playTone(240, 0.16, "sine", 0.035, 0.08);
+      } else if (name === "ability") {
+        playTone(330, 0.08, "sine", 0.035);
+        playTone(440, 0.1, "sine", 0.035, 0.07);
+        playTone(660, 0.12, "sine", 0.03, 0.14);
+      } else if (name === "heal") {
+        playTone(440, 0.1, "sine", 0.035);
+        playTone(550, 0.12, "sine", 0.035, 0.08);
+      } else if (name === "victory") {
+        [392, 494, 587, 784].forEach((f, i) => playTone(f, 0.18, "triangle", 0.045, i * 0.12));
+      } else if (name === "turn") {
+        playTone(280, 0.08, "triangle", 0.035);
+        playTone(420, 0.1, "triangle", 0.035, 0.08);
+      } else {
+        playTone(300, 0.05, "sine", 0.025);
+      }
+    }
+
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      updateSoundSettings();
+      if (soundEnabled) playSound("ui");
+    });
+
+    // ========== GAME LOGIC ==========
+    function onSquareClick(r, c) {
+      if (gameOver) return;
+      if (vsBot && currentPlayer === "red") return;
+      if (onlineRole && currentPlayer !== onlinePlayerColor()) return;
+
+      if (placementPhase) {
+        const validRows = currentPlayer === "blue" ? [6, 7] : [0, 1];
+        if (!validRows.includes(r) || getPieceAt(r, c) || getBarrierAt(r, c)) return;
+        if (!selectedToPlace) return;
+
+        const piece = piecesToPlace.find(p => p.id === selectedToPlace);
+        if (!piece) return;
+        piece.r = r;
+        piece.c = c;
+        piecesToPlace = piecesToPlace.filter(p => p.id !== piece.id);
+        const placedCount = pieces.filter(p => p.owner === piece.owner && p.r >= 0).length;
+        if (placedCount === MAX_PIECES_PER_PLAYER) {
+          const unusedIds = pieces
+            .filter(p => p.owner === piece.owner && p.r < 0)
+            .map(p => p.id);
+          pieces = pieces.filter(p => !unusedIds.includes(p.id));
+          piecesToPlace = [];
+        }
+        selectedToPlace = null;
+        log(`${pieceName(piece)} placed.`, piece.owner);
+        playSound("move");
+        renderBoard();
+        updateRosters();
+        showPlacementMenu();
+
+        if (piecesToPlace.length === 0) {
+          if (currentPlayer === "blue") {
+            currentPlayer = "red";
+            piecesToPlace = pieces.filter(p => p.owner === "red" && p.r < 0);
+            selectedToPlace = null;
+            log("Red places pieces on the top two rows.", "system");
+            showPlacementMenu();
+          } else {
+            placementPhase = false;
+            currentPlayer = "blue";
+            log("Battle begins! Blue moves first.", "system");
+            document.getElementById("placement-menu").style.display = "none";
+            document.getElementById("hint-text").textContent = "Select one of your pieces.";
+          }
+        }
+        updateUI();
+        publishOnlineGameState();
+        return;
+      }
+
+      const clickedPiece = getPieceAt(r, c);
+      const midAbility = pieces.find(p => p.doubleShotTargets && p.doubleShotTargets.length > 0);
+
+      if (clickedPiece && clickedPiece.owner === currentPlayer && !clickedPiece.hasActed && !midAbility) {
+        if (vsBot && clickedPiece.owner === "red") return;
+        selectedId = clickedPiece.id;
+        mode = null;
+        renderBoard();
+        updateUI();
+        document.getElementById("hint-text").textContent =
+          clickedPiece.type === "reaper" ? "Choose Move or Attack." : "Choose Move, Attack, or an Ability.";
+        return;
+      }
+
+      if (clickedPiece && selectedId === clickedPiece.id && mode && !midAbility) {
+        mode = null;
+        renderBoard();
+        document.getElementById("hint-text").textContent = "Action canceled. Choose another action.";
+        return;
+      }
+
+      if (selectedId !== null && mode) {
+        const sel = pieces.find(p => p.id === selectedId);
+        if (!sel || sel.hasActed || sel.owner !== currentPlayer) return;
+
+        if (mode === "move" && canMoveTo(sel, r, c)) {
+          sel.r = r;
+          sel.c = c;
+          spawnBattleEffect(r, c, "");
+          log(`${pieceName(sel)} moves.`, sel.owner);
+          playSound("move");
+          finishPieceAction(sel);
+        } else if (mode === "attack" && canAttack(sel, r, c, false)) {
+          if (sel.type === "bomberman") {
+            sel.hasActed = true;
+            sel.doubleShotTargets = null;
+            const targets = applyBombermanBlast(sel, r, c, 1, PIECE_TYPES.bomberman.attackDmg);
+            playSound("attack");
+            log(`${pieceName(sel)} attacks an area! ${targets.length} enemies hit for 2 damage.`, sel.owner);
+            finishPieceAction(sel);
+          } else {
+            const target = getPieceAt(r, c) || getBarrierAt(r, c);
+            if (target) {
+              sel.hasActed = true;
+              sel.doubleShotTargets = null;
+              const isReaperCapture = sel.type === "reaper" &&
+                !target.isBarrier && target.owner !== sel.owner && target.hp > 0;
+              dealDamage(target, PIECE_TYPES[sel.type].attackDmg, null);
+              playSound(target.isBarrier ? "barrier" : "attack");
+              log(`${pieceName(sel)} attacks ${target.isBarrier ? "a barrier" : pieceName(target)}.`, sel.owner);
+              if (isReaperCapture && target.hp <= 0 && !gameOver) {
+                sel.hasActed = false;
+                selectedId = null;
+                mode = null;
+                renderBoard();
+                updateUI();
+                document.getElementById("hint-text").textContent =
+                  (reaperUiTranslations[currentLanguage] || reaperUiTranslations.en).capture;
+              } else {
+                finishPieceAction(sel);
+              }
+            }
+          }
+        } else if (mode === "ability" && canAttack(sel, r, c, true)) {
+          const target = getPieceAt(r, c);
+          const barrier = getBarrierAt(r, c);
+
+          if (sel.type === "archer") {
+            if (!sel.doubleShotTargets) sel.doubleShotTargets = [];
+            const hit = target || barrier;
+            if (hit && sel.doubleShotTargets.length < 2) {
+              sel.doubleShotTargets.push(hit);
+              if (sel.doubleShotTargets.length >= 2) sel.hasActed = true;
+              dealDamage(hit, 2, null);
+              playSound(hit.isBarrier ? "barrier" : "attack");
+              if (sel.doubleShotTargets.length >= 2) {
+                sel.cooldown = PIECE_TYPES.archer.abilityCd;
+                finishPieceAction(sel);
+              } else {
+                renderBoard();
+                updateUI();
+                document.getElementById("hint-text").textContent = "Double Shot: choose a second target.";
+              }
+            }
+          } else {
+            const def = PIECE_TYPES[sel.type];
+            sel.hasActed = true;
+            sel.cooldown = def.abilityCd;
+            def.ability(sel, target || barrier, {r, c});
+            spawnBattleEffect(r, c, "ability");
+            playSound(sel.type === "cleric" ? "heal" : sel.type === "paladin" ? "barrier" : "ability");
+            finishPieceAction(sel);
+          }
+        }
+      }
+      publishOnlineGameState();
+    }
+
+    function setMode(m) {
+      if (gameOver || selectedId === null) return;
+      if (onlineRole && currentPlayer !== onlinePlayerColor()) return;
+      const sel = pieces.find(p => p.id === selectedId);
+      if (!sel || sel.hasActed || sel.owner !== currentPlayer) return;
+      if (sel.doubleShotTargets && sel.doubleShotTargets.length > 0 && m !== "ability") return;
+      if (m === "ability" && sel.type === "bomberman") {
+        selectedId = null;
+        mode = null;
+        sel.hasActed = true;
+        sel.cooldown = PIECE_TYPES.bomberman.abilityCd;
+        PIECE_TYPES.bomberman.ability(sel);
+        spawnBattleEffect(sel.r, sel.c, "ability");
+        playSound("ability");
+        finishPieceAction(sel);
+        publishOnlineGameState();
+        return;
+      }
+      mode = m;
+      renderBoard();
+      if (m === "move") document.getElementById("hint-text").textContent = "Click a green square to move.";
+      if (m === "attack") document.getElementById("hint-text").textContent = "Click a red target to attack.";
+      if (m === "ability") document.getElementById("hint-text").textContent = "Choose a valid ability target.";
+    }
+    window.setMode = setMode;
+
+    function canMoveTo(piece, r, c) {
+      if (!piece || piece.hasActed || piece.hp <= 0) return false;
+      if (r < 0 || r > 7 || c < 0 || c > 7) return false;
+      if (getPieceAt(r, c) || getBarrierAt(r, c)) return false;
+      const dist = chebyshev(piece.r, piece.c, r, c);
+      return dist > 0 && dist <= PIECE_TYPES[piece.type].moveRange;
+    }
+
+    function barrierBlocksAttack(piece, r, c) {
+      let x = piece.c, y = piece.r;
+      const targetX = c, targetY = r;
+      const dx = Math.abs(targetX - x), sx = x < targetX ? 1 : -1;
+      const dy = -Math.abs(targetY - y), sy = y < targetY ? 1 : -1;
+      let err = dx + dy;
+      while (!(x === targetX && y === targetY)) {
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x += sx; }
+        if (e2 <= dx) { err += dx; y += sy; }
+        if (x === targetX && y === targetY) break;
+        if (getBarrierAt(y, x)) return true;
+      }
+      return false;
+    }
+
+    function canAttack(piece, r, c, isAbility) {
+      if (!piece || piece.hasActed || piece.hp <= 0) return false;
+      const target = getPieceAt(r, c), barrier = getBarrierAt(r, c);
+      const dist = chebyshev(piece.r, piece.c, r, c);
+      let range = PIECE_TYPES[piece.type].attackRange;
+      if (isAbility) {
+        if (piece.type === "wizard" || piece.type === "paladin") range = 2;
+        if (piece.type === "cleric" || piece.type === "warrior") range = 1;
+      }
+      if (dist > range) return false;
+
+      if (!isAbility && piece.type === "bomberman") {
+        return dist > 0 && !barrierBlocksAttack(piece, r, c);
+      }
+
+      if (isAbility) {
+        if (piece.type === "cleric") return target && target.owner === piece.owner && target.hp < target.maxHp;
+        if (piece.type === "paladin") return true;
+        if (piece.type === "wizard") return !barrierBlocksAttack(piece, r, c);
+        if (piece.type === "warrior") return !barrierBlocksAttack(piece, r, c) && target && target.owner !== piece.owner;
+        if (piece.type === "archer") return !barrierBlocksAttack(piece, r, c) && ((target && target.owner !== piece.owner) || barrier);
+      }
+
+      if (barrier) return !barrierBlocksAttack(piece, r, c);
+      return !barrierBlocksAttack(piece, r, c) && target && target.owner !== piece.owner && target.hp > 0;
+    }
+
+    function finishPieceAction(piece) {
+      piece.hasActed = true;
+      piece.doubleShotTargets = null;
+      selectedId = null;
+      mode = null;
+      renderBoard();
+      updateUI();
+      document.getElementById("hint-text").textContent = "Piece has acted. Select another piece or End Turn.";
+
+      const activePieces = getLiving(currentPlayer);
+      if (!gameOver && activePieces.length > 0 && activePieces.every(p => p.hasActed)) {
+        endTurn(vsBot && currentPlayer === "red");
+      }
+    }
+
+    function skipPieceTurn() {
+      const piece = pieces.find(p => p.id === selectedId);
+      if (!piece || piece.owner !== currentPlayer || piece.hasActed || piece.hp <= 0 || gameOver) return;
+      if (onlineRole && currentPlayer !== onlinePlayerColor()) return;
+      log(`${pieceName(piece)} skips its action.`, piece.owner);
+      finishPieceAction(piece);
+      publishOnlineGameState();
+    }
+
+    function scheduleBotTurnWatchdog() {
+      clearTimeout(botTurnWatchdog);
+      const generation = ++botTurnWatchdogGeneration;
+      const watchedTurn = turn;
+      botTurnWatchdog = setTimeout(() => {
+        if (generation !== botTurnWatchdogGeneration) return;
+        botTurnWatchdog = null;
+        if (!vsBot || currentPlayer !== "red" || gameOver || placementPhase || turn !== watchedTurn) return;
+        log("The bot took too long; its turn has ended.", "system");
+        endTurn(true);
+      }, botTurnTimeout);
+    }
+
+    function endTurn(forceBotTurn = false) {
+      if (gameOver) return;
+      checkWin();
+      if (gameOver) return;
+      if (onlineRole && currentPlayer !== onlinePlayerColor()) return;
+      if (vsBot && currentPlayer === "red" && !forceBotTurn) return;
+      clearTimeout(botTurnWatchdog);
+      botTurnWatchdog = null;
+      botTurnWatchdogGeneration++;
+
+      pieces.forEach(p => {
+        if (p.owner === currentPlayer) p.hasActed = false;
+      });
+
+      currentPlayer = currentPlayer === "blue" ? "red" : "blue";
+      if (currentPlayer === "blue") turn++;
+
+      pieces.forEach(p => {
+        if (p.owner === currentPlayer) {
+          p.hasActed = false;
+          p.fortified = false;
+        }
+        if (p.owner === currentPlayer && p.cooldown > 0) p.cooldown--;
+      });
+
+      selectedId = null;
+      mode = null;
+      log(`--- ${currentPlayer === "blue" ? "Blue" : "Red"}'s turn (Turn ${turn}) ---`, "system");
+      playSound("turn");
+      renderBoard();
+      updateUI();
+
+      if (vsBot && currentPlayer === "red") {
+        scheduleBotTurnWatchdog();
+        setTimeout(botTurn, 600);
+      }
+    }
+
+    // ========== UI EVENTS ==========
+    document.getElementById("btn-friend").addEventListener("click", () => startGame(false));
+    document.getElementById("btn-bot").addEventListener("click", () => startGame(true));
+    document.getElementById("btn-online").addEventListener("click", () => {
+      document.getElementById("main-menu").classList.remove("open");
+      document.getElementById("online-modal").classList.add("open");
+      document.getElementById("online-status").textContent = "";
+    });
+    document.getElementById("btn-create-room").addEventListener("click", createOnlineRoom);
+    document.getElementById("btn-join-room").addEventListener("click", joinOnlineRoom);
+    document.getElementById("btn-close-online").addEventListener("click", () => {
+      document.getElementById("online-modal").classList.remove("open");
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      document.getElementById("main-menu").classList.add("open");
+    });
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      document.getElementById("main-menu").classList.add("open");
+    });
+
+    document.getElementById("btn-end-turn").addEventListener("click", () => {
+      endTurn(false);
+      publishOnlineGameState();
+    });
+
+    let tutorialStep = 0;
+    function showTutorialStep() {
+      const tutorial = tutorialTranslations[currentLanguage] || tutorialTranslations.en;
+      const [title, text, demo] = tutorial.steps[tutorialStep];
+      document.querySelector("#tutorial-modal h2").textContent = tutorial.title;
+      document.getElementById("tutorial-demo").innerHTML = `<strong>${title}</strong><p style="margin-top:.4rem;color:var(--muted)">${text}</p><p style="margin-top:.6rem">${demo}</p>`;
+      const progress = document.getElementById("tutorial-progress");
+      progress.innerHTML = "";
+      tutorial.steps.forEach((_, i) => {
+        const bar = document.createElement("span");
+        if (i <= tutorialStep) bar.className = "active";
+        progress.appendChild(bar);
+      });
+      document.getElementById("tutorial-prev").disabled = tutorialStep === 0;
+      document.getElementById("tutorial-prev").textContent = tutorial.previous;
+      document.getElementById("tutorial-next").textContent = tutorialStep === tutorial.steps.length - 1 ? tutorial.finish : tutorial.next;
+    }
+
+    document.getElementById("btn-tutorial").addEventListener("click", () => {
+      document.getElementById("main-menu").classList.remove("open");
+      tutorialStep = 0;
+      showTutorialStep();
+      document.getElementById("tutorial-modal").classList.add("open");
+    });
+    document.getElementById("tutorial-prev").addEventListener("click", () => {
+      if (tutorialStep > 0) { tutorialStep--; showTutorialStep(); }
+    });
+    document.getElementById("tutorial-next").addEventListener("click", () => {
+      if (tutorialStep < tutorialTranslations.en.steps.length - 1) { tutorialStep++; showTutorialStep(); }
+      else {
+        document.getElementById("tutorial-modal").classList.remove("open");
+        document.getElementById("main-menu").classList.add("open");
+      }
+    });
+
+    // Settings
+    const settingSoundToggle = document.getElementById("setting-sound-toggle");
+    const settingVolume = document.getElementById("setting-volume");
+    const settingEffectsToggle = document.getElementById("setting-effects-toggle");
+    const settingLanguage = document.getElementById("setting-language");
+
+    function updateSoundSettings() {
+      settingSoundToggle.textContent = soundEnabled ? (translations[currentLanguage].on) : (translations[currentLanguage].off);
+      settingSoundToggle.classList.toggle("on", soundEnabled);
+      settingSoundToggle.classList.toggle("off", !soundEnabled);
+      const headerButton = document.getElementById("btn-sound");
+      headerButton.textContent = soundEnabled ? "🔊 Sound" : "🔇 Muted";
+    }
+
+    function updateVolumeSetting() {
+      soundVolume = Number(settingVolume.value) / 100;
+    }
+
+    function updateEffectsSettings() {
+      settingEffectsToggle.textContent = visualEffectsEnabled ? translations[currentLanguage].on : translations[currentLanguage].off;
+      settingEffectsToggle.classList.toggle("on", visualEffectsEnabled);
+      settingEffectsToggle.classList.toggle("off", !visualEffectsEnabled);
+      document.body.classList.toggle("visual-effects-enabled", visualEffectsEnabled);
+    }
+
+    function updateLanguageSetting() {
+      applyLanguage(settingLanguage.value);
+    }
+
+    settingSoundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      updateSoundSettings();
+      if (soundEnabled) playSound("ui");
+    });
+
+    settingVolume.addEventListener("input", updateVolumeSetting);
+    settingEffectsToggle.addEventListener("click", () => {
+      visualEffectsEnabled = !visualEffectsEnabled;
+      updateEffectsSettings();
+    });
+    settingLanguage.addEventListener("change", updateLanguageSetting);
+
+    document.getElementById("btn-settings").addEventListener("click", () => {
+      document.getElementById("main-menu").classList.remove("open");
+      document.getElementById("settings-modal").classList.add("open");
+      settingVolume.value = String(Math.round(soundVolume * 100));
+      settingLanguage.value = currentLanguage;
+      document.body.classList.toggle("visual-effects-enabled", visualEffectsEnabled);
+      applyLanguage(currentLanguage);
+      updateSoundSettings();
+      updateVolumeSetting();
+      updateEffectsSettings();
+    });
+
+    document.getElementById("btn-close-settings").addEventListener("click", () => {
+      document.getElementById("settings-modal").classList.remove("open");
+      document.getElementById("main-menu").classList.add("open");
+    });
+    document.getElementById("settings-modal").addEventListener("click", (e) => {
+      if (e.target.id === "settings-modal") document.getElementById("settings-modal").classList.remove("open");
+    });
+
+    function spawnBattleEffect(r, c, type = "") {
+      if (!visualEffectsEnabled) return;
+      setTimeout(() => {
+        const square = document.querySelector(`.square[data-r="${r}"][data-c="${c}"]`);
+        if (!square) return;
+        const effect = document.createElement("div");
+        effect.className = `battle-flash ${type}`;
+        square.appendChild(effect);
+        setTimeout(() => effect.remove(), 450);
+      }, 20);
+    }
+  </script>
+</body>
+</html>
